@@ -18,12 +18,36 @@ COMMON_HEADERS = {
 
 AWEME_ID_RE = re.compile(r"/video/(\d+)")
 ROUTER_DATA_RE = re.compile(r"window\._ROUTER_DATA\s*=\s*(\{.*?\})\s*</script>", re.S)
+URL_RE = re.compile(r"https?://[^\s]+")
+BARE_URL_RE = re.compile(r"(?:v|www)\.douyin\.com/[^\s]+")
+BARE_ID_RE = re.compile(r"(?<!\d)(\d{19})(?!\d)")
 
 QUALITY_RATIOS = ["1080p", "720p", "540p"]
 
+TRAILING_CHARS = "，,。.、！!？?；;：:'\"）)】]》>\u3000"
+
+
+def _find_url(text):
+    """Pull the first usable url out of a raw douyin share message.
+
+    The app's '复制链接' produces a blob like
+    '8.79 ygB:/ 02/14 ... 文案 https://v.douyin.com/xxxx/ 复制此链接，打开Dou音搜索...',
+    so the url is buried in the middle instead of being the whole input.
+    """
+    match = URL_RE.search(text)
+    if match:
+        return match.group(0).rstrip(TRAILING_CHARS)
+
+    match = BARE_URL_RE.search(text)
+    if match:
+        return "https://" + match.group(0).rstrip(TRAILING_CHARS)
+
+    return None
+
 
 def extract_aweme_id(text):
-    """Accept a short link, a full share link, or a bare aweme id."""
+    """Accept a short link, a full share link, a bare aweme id, or a whole
+    share message copied from the app."""
     text = text.strip()
     if text.isdigit():
         return text
@@ -32,14 +56,19 @@ def extract_aweme_id(text):
     if match:
         return match.group(1)
 
-    if text.startswith("http://") or text.startswith("https://"):
+    url = _find_url(text)
+    if url:
         try:
-            resp = requests.get(text, headers=COMMON_HEADERS, timeout=10, allow_redirects=True)
-            match = AWEME_ID_RE.search(resp.url)
+            resp = requests.get(url, headers=COMMON_HEADERS, timeout=10, allow_redirects=True)
+            match = AWEME_ID_RE.search(resp.url) or AWEME_ID_RE.search(resp.text)
             if match:
                 return match.group(1)
         except requests.RequestException:
             pass
+
+    match = BARE_ID_RE.search(text)
+    if match:
+        return match.group(1)
 
     return None
 

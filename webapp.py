@@ -142,7 +142,7 @@ def _run_douyin_download(task_id, text, mp3=False):
         _update_task(task_id, stage="parsing", percent=0)
         aweme_id = extract_aweme_id(text)
         if not aweme_id:
-            _update_task(task_id, stage="error", error="没有从输入里识别出抖音视频，请粘贴分享链接或完整视频地址。")
+            _update_task(task_id, stage="error", error="没有从输入里识别出抖音视频，请粘贴分享链接、完整视频地址、视频ID，或整段分享文案。")
             return
 
         _update_task(task_id, stage="fetching_info", percent=0)
