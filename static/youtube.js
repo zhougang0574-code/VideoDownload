@@ -13,6 +13,7 @@ const loginHint = document.getElementById("login-hint");
 
 const downloadBlock = document.getElementById("download-block");
 const urlInput = document.getElementById("url-input");
+const mp3Input = document.getElementById("mp3-input");
 const translateInput = document.getElementById("translate-input");
 const translateFilenameInput = document.getElementById("translate-filename-input");
 const downloadBtn = document.getElementById("download-btn");
@@ -33,6 +34,7 @@ const uploadHistoryList = document.getElementById("upload-history");
 const STAGE_LABELS = {
   queued: "排队中...",
   downloading: "下载中",
+  converting_mp3: "转换成MP3",
   extracting_audio: "提取音频中",
   transcribing: "识别字幕中",
   translating: "翻译字幕中",
@@ -141,6 +143,11 @@ downloadBtn.addEventListener("click", () => {
   startDownload(url);
 });
 
+mp3Input.addEventListener("change", () => {
+  translateInput.disabled = mp3Input.checked;
+  if (mp3Input.checked) translateInput.checked = false;
+});
+
 urlInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") downloadBtn.click();
 });
@@ -154,6 +161,7 @@ async function startDownload(url) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       url,
+      mp3: mp3Input.checked,
       translate: translateInput.checked,
       translate_filename: translateFilenameInput.checked,
     }),
@@ -201,7 +209,7 @@ function addHistoryEntry(task) {
   const li = document.createElement("li");
   const filename = task.output_path.split(/[\\/]/).pop();
   const route = task.translated ? "subtitled_videos" : "youtube_downloads";
-  const suffix = task.translated ? "（已烧录中文字幕）" : "";
+  const suffix = task.audio_only ? "（已转成MP3音频）" : task.translated ? "（已烧录中文字幕）" : "";
 
   const label = document.createElement("span");
   label.textContent = `《${task.title}》下载完成${suffix} - `;

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>抖音视频工具</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <p class="back-link"><a href="/">&larr; 返回首页</a></p>
+    <h1>抖音视频工具</h1>
+
+    <section id="download-block">
+      <h2>下载视频</h2>
+      <div class="download-form">
+        <input id="url-input" type="text" placeholder="粘贴抖音分享链接、视频地址或视频ID">
+        <button id="download-btn">下载</button>
+      </div>
+      <label class="translate-option">
+        <input id="mp3-input" type="checkbox"> 只要音频（下载后转成MP3，最终成品是mp3文件）
+      </label>
+      <p class="hint">
+        支持抖音的分享短链（如 https://v.douyin.com/xxxx/）、完整视频地址或视频ID，自动下载无水印的最高画质。
+      </p>
+      <div id="task-status"></div>
+      <ul id="history"></ul>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='douyin.js') }}"></script>
+</body>
+</html>

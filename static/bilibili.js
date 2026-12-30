@@ -5,6 +5,7 @@ const qrcodeImg = document.getElementById("qrcode-img");
 
 const downloadSection = document.getElementById("download-section");
 const urlInput = document.getElementById("url-input");
+const mp3Input = document.getElementById("mp3-input");
 const downloadBtn = document.getElementById("download-btn");
 const taskStatus = document.getElementById("task-status");
 const historyList = document.getElementById("history");
@@ -16,6 +17,7 @@ const STAGE_LABELS = {
   downloading_video: "下载视频流",
   downloading_audio: "下载音频流",
   merging: "合并音视频...",
+  converting_mp3: "转换成MP3",
   done: "完成",
   error: "出错",
 };
@@ -111,7 +113,7 @@ async function startDownload(url) {
   const res = await fetch("/api/bilibili/download", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, mp3: mp3Input.checked }),
   });
   const data = await res.json();
 
@@ -155,7 +157,8 @@ function renderTaskStatus(task) {
 function addHistoryEntry(task) {
   const li = document.createElement("li");
   const filename = task.output_path.split(/[\\/]/).pop();
-  li.innerHTML = `《${task.title}》下载完成 - <a href="/downloads/${encodeURIComponent(filename)}" target="_blank">打开文件</a>`;
+  const suffix = task.audio_only ? "（已转成MP3音频）" : "";
+  li.innerHTML = `《${task.title}》下载完成${suffix} - <a href="/downloads/${encodeURIComponent(filename)}" target="_blank">打开文件</a>`;
   historyList.prepend(li);
 }
 

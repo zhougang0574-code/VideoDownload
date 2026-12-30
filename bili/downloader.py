@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -55,25 +56,30 @@ def merge_av(video_path, audio_path, out_path):
     )
 
 
-def download_video(title, video_url, audio_url, cookies, on_stage=None):
+def download_video(title, video_url, audio_url, cookies, on_stage=None, audio_only=False):
     """on_stage(stage, percent) is called as the download moves through
-    'downloading_video' -> 'downloading_audio' -> 'merging' -> 'done'."""
+    'downloading_video' -> 'downloading_audio' -> 'merging' -> 'done'.
+    With audio_only=True only the audio stream is fetched, producing a .m4a
+    file (later converted to mp3) instead of a merged mp4."""
     os.makedirs(DOWNLOADS_DIR, exist_ok=True)
-    out_path = os.path.join(DOWNLOADS_DIR, f"{sanitize_filename(title)}.mp4")
+    ext = ".m4a" if audio_only else ".mp4"
+    out_path = os.path.join(DOWNLOADS_DIR, f"{sanitize_filename(title)}{ext}")
 
     def emit(stage, percent):
         if on_stage:
             on_stage(stage, percent)
 
     with tempfile.TemporaryDirectory() as tmp_dir:
-        video_tmp = os.path.join(tmp_dir, "video.m4s")
         audio_tmp = os.path.join(tmp_dir, "audio.m4s")
-
-        download_stream(video_url, video_tmp, cookies, lambda p: emit("downloading_video", p))
         download_stream(audio_url, audio_tmp, cookies, lambda p: emit("downloading_audio", p))
 
-        emit("merging", 100)
-        merge_av(video_tmp, audio_tmp, out_path)
+        if audio_only:
+            shutil.move(audio_tmp, out_path)
+        else:
+            video_tmp = os.path.join(tmp_dir, "video.m4s")
+            download_stream(video_url, video_tmp, cookies, lambda p: emit("downloading_video", p))
+            emit("merging", 100)
+            merge_av(video_tmp, audio_tmp, out_path)
 
     emit("done", 100)
     return out_path

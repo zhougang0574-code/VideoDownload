@@ -10,13 +10,10 @@ uploads_tmp/
 youtube_client.json
 youtube_token.json
 youtube_downloads/
+douyin_downloads/
 youtube_uploads_tmp/
 static/youtube_qrcode.png
 deepl_key.json
 subtitled_videos/
 subtitle_tmp/
-dub_tmp/
-dubbed_videos/
-voice_config.json
-tts_clone_venv/
 apikey
